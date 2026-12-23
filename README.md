@@ -48,7 +48,8 @@ seasons onto that:
 - **Everything is cached** in MediaFlo's plugin data folder. An anime is never fetched again within 24 hours, or 7 days
   once it has finished airing.
 - **Search works on this computer.** AniDB has no search API, so AnimeMatch downloads AniDB's title list at most once
-  a day, only when you search, and keeps the old copy if a new one cannot be had. New titles can take a day to appear,
+  a day, only when you search, and keeps the old copy if a new one cannot be had. If the very first download fails,
+  it tries again after an hour. New titles can take a day to appear,
   and search results have no year until the anime has been fetched once.
 - **Bans are respected.** If AniDB ever reports a ban, AnimeMatch stops asking AniDB for 24 hours and says so.
 - **A registered client** names every request: AnimeMatch's own, `animematch` version 1, unless you enter yours.

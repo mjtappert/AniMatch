@@ -218,6 +218,27 @@ class AnimeMatchTests(unittest.TestCase):
         self.assertEqual(animematch.SOURCES["anidb"].client(host).search("tv", "titan")[0]["id"], 100)
         self.assertEqual(len(host.session.calls), 1)
 
+    def test_a_failed_first_title_download_is_retried_after_an_hour(self):
+        calls = []
+        self.host.session.get = lambda url, params=None, timeout=None: calls.append(url) or Response(b"Forbidden", 403)
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "within the hour"):
+                self.client.search("tv", "titan")
+        self.assertEqual(calls, [anidb.TITLES_URL])
+        attempt = Path(self.folder) / "anidb" / "anime-titles.attempt"
+        over_an_hour = time.time() - cache.HOUR - 60
+        os.utime(attempt, (over_an_hour, over_an_hour))
+        host = Host(self.folder)
+        self.assertEqual(animematch.SOURCES["anidb"].client(host).search("tv", "titan")[0]["id"], 100)
+        self.assertEqual(host.session.calls, [(anidb.TITLES_URL, {})])
+
+    def test_an_attempt_left_by_an_older_animematch_does_not_block_searching(self):
+        attempt = Path(self.folder) / "anidb" / "anime-titles.attempt"
+        attempt.parent.mkdir(parents=True)
+        attempt.touch()
+        self.assertEqual(self.client.search("tv", "titan")[0]["id"], 100)
+        self.assertEqual(self.host.session.calls, [(anidb.TITLES_URL, {})])
+
     def test_an_anime_is_cached_and_not_asked_for_again(self):
         values, image = self.client.details(item(), {"id": 100})
         self.assertEqual(image, "https://cdn.anidb.net/images/main/100.jpg")

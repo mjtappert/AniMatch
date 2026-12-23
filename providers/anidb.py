@@ -269,32 +269,47 @@ class AniDB(Provider):
 
     def titles(self):
         """A TitleIndex of AniDB's daily title dump, downloaded at most once a day and only when a search needs it.
-        When a new copy cannot be had, the old one is used."""
+        When a new copy cannot be had, the old one is used. Without any copy, a failed download is tried again after
+        an hour rather than a day."""
         with _LOCK:
             path = self.folder / "anime-titles.xml.gz"
             attempt = self.folder / "anime-titles.attempt"
-            if not cache.fresh(path, cache.DAY) and not cache.fresh(attempt, cache.DAY):
+            if not cache.fresh(path, cache.DAY) and not self.tried_titles(attempt, path.is_file()):
                 try:
                     content = self.get(TITLES_URL)
-                    attempt.touch()
+                    self.mark_titles_attempt(attempt)
                     if not parse_titles(content):
-                        raise ValueError("AniDB's title list came back empty. Try again tomorrow.")
+                        raise ValueError("AniDB's title list came back empty. Try again later.")
                     path.write_bytes(gzip.compress(content))
                 except requests.HTTPError:
-                    # AniDB answered, so this counts as today's download even though it failed.
-                    attempt.touch()
-                    if not path.is_file():
-                        raise ValueError("Could not download AniDB's title list. Try again tomorrow.") from None
+                    # AniDB answered, so this counts as an attempt even though it failed.
+                    self.mark_titles_attempt(attempt)
                 except (requests.RequestException, ElementTree.ParseError, OSError, ValueError) as error:
-                    if not path.is_file():
-                        if isinstance(error, ValueError):
-                            raise
-                        raise ValueError("Could not download AniDB's title list. Try again later.") from None
+                    if not path.is_file() and isinstance(error, ValueError):
+                        raise
+            if not path.is_file():
+                raise ValueError("Could not download AniDB's title list, which searching needs. AnimeMatch tries "
+                                 "again within the hour.")
             stamp = path.stat().st_mtime
             index = self.memory.get("titles")
             if index is None or index[0] != stamp:
                 index = self.memory["titles"] = (stamp, TitleIndex(parse_titles(path.read_bytes())))
             return index[1]
+
+    @staticmethod
+    def tried_titles(attempt, have_copy):
+        """Whether the title dump was asked for recently enough to wait: a day with a copy on disk, an hour without.
+        An attempt at another address, such as one an older AnimeMatch used, does not count."""
+        try:
+            address = attempt.read_text(encoding="utf-8").strip()
+        except OSError:
+            return False
+        return address == TITLES_URL and cache.fresh(attempt, cache.DAY if have_copy else cache.HOUR)
+
+    @staticmethod
+    def mark_titles_attempt(attempt):
+        attempt.parent.mkdir(parents=True, exist_ok=True)
+        attempt.write_text(TITLES_URL, encoding="utf-8")
 
     def search(self, kind, query):
         index = self.titles()
