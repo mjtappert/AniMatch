@@ -2,6 +2,8 @@
 
 **Find the right episode for every anime.**
 
+![AnimeMatch's settings window](docs/screenshots/settings-light.png)
+
 AnimeMatch is a [MediaFlo](https://github.com/mjtappert/MediaFlo) plugin that adds [AniDB](https://anidb.net) as a
 metadata source. MediaFlo searches it beside TMDB, TheTVDB, and TVmaze in **Find matches** and **Match all**, and you
 can make it MediaFlo's preferred source for your anime.
@@ -11,6 +13,8 @@ genres (AniDB's strongest non-spoiler tags), the animation studio, directors, th
 plus the AniDB poster. It also adds three fields of its own to the Metadata tab, which MediaFlo embeds in the video and
 writes in the .nfo file: **AniDB ID**, **AniDB rating**, and **Anime type** (TV Series, Movie, OVA, and so on). The
 .nfo file names the match with `<uniqueid type="anidb">`.
+
+![MediaFlo's Match window with results from AniDB](docs/screenshots/match-light.png)
 
 It needs **MediaFlo 1.14.0 or later**, which can use plugins as metadata sources.
 
