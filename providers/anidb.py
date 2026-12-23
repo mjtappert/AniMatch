@@ -1,8 +1,8 @@
 """AniDB (https://anidb.net) as an AnimeMatch provider.
 
 AniDB's rules for its HTTP API, which this provider follows (https://wiki.anidb.net/HTTP_API_Definition):
-- Every request names a client registered at anidb.net (Account → Settings → Client) and its version. The defaults are
-  "animematch" version 1; the plugin window can change both.
+- Every request names a client registered at anidb.net and its version: AnimeMatch's registered "animematch" version
+  1, unless the plugin window names another.
 - Never more than one request every two seconds: host.wait(2.5) comes before every request to AniDB, the title dump
   included, and MediaFlo shares that pause across every thread and client of this plugin.
 - Cache everything: each anime is kept on disk and never asked for again within 24 hours (7 days once it has finished
@@ -227,8 +227,8 @@ class AniDB(Provider):
                 self.banned()
             if node.get("code") == "302" or "client" in text.lower():
                 raise ValueError(f'AniDB refused the request: the client "{self.client_name}" version {self.client_version} '
-                                 "is not registered with AniDB. Register an HTTP client at anidb.net (Account → Settings "
-                                 "→ Client) and enter its name and version in AnimeMatch's settings.")
+                                 "is not registered with AniDB. Check the client name and version under AniDB in "
+                                 "AnimeMatch's settings.")
             raise ValueError(f"AniDB: {text or 'the request failed'}.")
         return content
 

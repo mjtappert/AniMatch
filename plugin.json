@@ -4,7 +4,7 @@
   "name": "AnimeMatch",
   "icon": "search",
   "logo": "logo.svg",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "entry": "AnimeMatch.qml",
   "metadata": "animematch.py",
   "updates": "mjtappert/AnimeMatch",

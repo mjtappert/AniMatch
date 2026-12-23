@@ -87,20 +87,23 @@ Rectangle {
             host.showNormal()
     }
 
+    readonly property string defaultClient: "animematch"
+    readonly property string defaultClientVersion: "1"
+
     function load() {
         const language = saved.titleLanguage || "english"
         languageChoice.currentIndex = Math.max(0, titleLanguages.findIndex(entry => entry.value === language))
         mapSwitch.checked = saved.mapSeasons !== false && saved.mapSeasons !== "false"
-        clientField.text = saved.client || ""
-        versionField.text = saved.clientVersion !== undefined ? String(saved.clientVersion) : ""
+        clientField.text = saved.client || defaultClient
+        versionField.text = saved.clientVersion ? String(saved.clientVersion) : defaultClientVersion
         dirty = false
     }
 
     function save() {
         if (!host)
             return false
-        const client = clientField.text.trim().toLowerCase()
-        const version = versionField.text.trim()
+        let client = clientField.text.trim().toLowerCase()
+        let version = versionField.text.trim()
         if (client !== "" && !/^[a-z0-9]+$/.test(client)) {
             notice = qsTr("AniDB client names use only lowercase letters and digits.")
             noticeOk = false
@@ -111,6 +114,11 @@ Rectangle {
             noticeOk = false
             return false
         }
+        // The registered defaults are stored as empty, so a later AnimeMatch can change them.
+        if (client === defaultClient || client === "")
+            client = ""
+        if (version === defaultClientVersion || version === "")
+            version = ""
         const ok = host.savePluginSettings({
             titleLanguage: languageChoice.currentValue || "english",
             mapSeasons: mapSwitch.checked,
@@ -773,7 +781,7 @@ Rectangle {
                 Card {
                     objectName: "anidbCard"
                     title: qsTr("AniDB")
-                    description: qsTr("Advanced: the AniDB client AnimeMatch names in its requests. Leave these empty to use animematch, version 1.")
+                    description: qsTr("Advanced: the AniDB client AnimeMatch names in its requests. AnimeMatch's registered client, animematch version 1, works for everyone.")
                     enabled: root.supported
                     opacity: enabled ? 1 : 0.6
                     GridLayout {
@@ -786,7 +794,7 @@ Rectangle {
                             FormTextField {
                                 id: clientField
                                 objectName: "clientName"
-                                placeholderText: "animematch"
+                                placeholderText: root.defaultClient
                                 maximumLength: 32
                                 Accessible.name: qsTr("AniDB client name")
                             }
@@ -798,7 +806,7 @@ Rectangle {
                             FormTextField {
                                 id: versionField
                                 objectName: "clientVersion"
-                                placeholderText: "1"
+                                placeholderText: root.defaultClientVersion
                                 maximumLength: 6
                                 inputMethodHints: Qt.ImhDigitsOnly
                                 Accessible.name: qsTr("AniDB client version")
@@ -806,7 +814,7 @@ Rectangle {
                         }
                     }
                     Hint {
-                        text: qsTr("Register an HTTP client at anidb.net (Account → Settings → Client) and enter its name and version.")
+                        text: qsTr("Only change these to use an HTTP client you registered at anidb.net yourself.")
                     }
                 }
 
