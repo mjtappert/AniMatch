@@ -220,7 +220,7 @@ class AnimeMatchTests(unittest.TestCase):
 
     def test_an_anime_is_cached_and_not_asked_for_again(self):
         values, image = self.client.details(item(), {"id": 100})
-        self.assertEqual(image, "https://cdn-eu.anidb.net/images/main/100.jpg")
+        self.assertEqual(image, "https://cdn.anidb.net/images/main/100.jpg")
         fresh = Host(self.folder, {"mapSeasons": False})
         animematch.SOURCES["anidb"].client(fresh).details(item(episode=2), {"id": 100})
         self.assertEqual(self.host.session.anime_calls(), [100])
@@ -288,7 +288,7 @@ class AnimeMatchTests(unittest.TestCase):
         values, image = self.client.details(item(season=2, episode=3), {"id": 100})
         self.assertEqual((values["title"], values["anidb_id"], values["series"], values["series_year"], values["episode_id"]),
                          ("Southwestward", "200", "Attack on Titan", "2013", "S02E03"))
-        self.assertEqual(image, "https://cdn-eu.anidb.net/images/main/200.jpg")
+        self.assertEqual(image, "https://cdn.anidb.net/images/main/200.jpg")
         later, _ = self.client.details(item(season=2, episode=15), {"id": 100})
         self.assertEqual((later["title"], later["anidb_id"]), ("Second cour", "210"))
         self.assertEqual(sum(url == seasons.MAPPING_URL for url, _ in self.host.session.calls), 1)
@@ -301,7 +301,7 @@ class AnimeMatchTests(unittest.TestCase):
         self.assertEqual(values, {"title": "Your Name.", "date": "2016-08-26", "description": "Two strangers swap bodies.",
                                   "studio": "CoMix Wave Films", "directors": "Shinkai Makoto", "viewer_score": "8.90",
                                   "anidb_id": "300", "anidb_rating": "8.90", "anime_type": "Movie"})
-        self.assertEqual(image, "https://cdn-eu.anidb.net/images/main/300.jpg")
+        self.assertEqual(image, "https://cdn.anidb.net/images/main/300.jpg")
 
     def test_the_adapter_describes_the_anidb_provider_to_mediaflo(self):
         source = animematch.SOURCES["anidb"]
@@ -320,11 +320,11 @@ class AnimeMatchTests(unittest.TestCase):
 
     def test_posters_and_links(self):
         self.assertEqual(self.client.art_options("tv", 100, "poster"),
-                         [{"file_path": "https://cdn-eu.anidb.net/images/main/100.jpg", "label": "AniDB poster"}])
+                         [{"file_path": "https://cdn.anidb.net/images/main/100.jpg", "label": "AniDB poster"}])
         self.assertEqual(self.client.art_options("tv", 100, "background"), [])
         self.assertEqual([option["file_path"][-7:] for option in self.client.poster_options(100, 2)], ["200.jpg", "100.jpg"])
         self.assertEqual(animematch.SOURCES["anidb"].title_url("tv", 100), "https://anidb.net/anime/100")
-        self.assertEqual(self.client.search("tv", "attack on titan")[0]["poster_path"], "https://cdn-eu.anidb.net/images/main/100.jpg")
+        self.assertEqual(self.client.search("tv", "attack on titan")[0]["poster_path"], "https://cdn.anidb.net/images/main/100.jpg")
 
 
 if __name__ == "__main__":

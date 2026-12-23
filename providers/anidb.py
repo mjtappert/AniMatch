@@ -29,8 +29,8 @@ from animematch_shared.titles import TitleIndex, pick_title
 from . import Provider, register
 
 API = "http://api.anidb.net:9001/httpapi"
-TITLES_URL = "http://anidb.net/api/anime-titles.xml.gz"
-IMAGE_URL = "https://cdn-eu.anidb.net/images/main/{}"
+TITLES_URL = "https://anidb.net/api/anime-titles.xml.gz"
+IMAGE_URL = "https://cdn.anidb.net/images/main/{}"
 DEFAULT_CLIENT = "animematch"
 DEFAULT_CLIENT_VERSION = "1"
 
