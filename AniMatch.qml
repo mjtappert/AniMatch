@@ -5,9 +5,9 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import MediaFlo.PluginControls 1.0
 
-// AnimeMatch's window: whether AniDB is MediaFlo's preferred source, how titles and seasons are matched, and the AniDB
+// AniMatch's window: whether AniDB is MediaFlo's preferred source, how titles and seasons are matched, and the AniDB
 // client the requests name. Searching and fetching run in animematch.py when MediaFlo matches files.
-// The components below mirror MediaFlo's own Settings controls, so the window looks like part of MediaFlo.
+// It is drawn with MediaFlo's shared plugin controls (MediaFlo 1.14.5 and later), so it looks like part of MediaFlo.
 Rectangle {
     id: root
     implicitWidth: 760
@@ -16,7 +16,6 @@ Rectangle {
 
     readonly property var host: typeof transcoder === "undefined" ? null : transcoder // qmllint disable unqualified
     readonly property var hostTheme: typeof theme === "undefined" ? null : theme // qmllint disable unqualified
-    readonly property var hostIcons: typeof icons === "undefined" ? ({}) : icons // qmllint disable unqualified
     readonly property var job: host ? host.state : ({})
     readonly property var saved: job.pluginSettings || ({})
     readonly property bool supported: job.canSupplyMetadata === true
@@ -40,29 +39,23 @@ Rectangle {
     readonly property color mutedColor: hostTheme ? hostTheme.muted : systemColors.placeholderText
     readonly property color panelColor: hostTheme ? hostTheme.panel : systemColors.base
     readonly property color raisedColor: hostTheme ? hostTheme.raised : systemColors.button
-    readonly property color selectedColor: hostTheme ? hostTheme.selected : systemColors.midlight
     readonly property color borderColor: hostTheme ? hostTheme.border : systemColors.mid
     readonly property color accentColor: hostTheme ? hostTheme.accent : systemColors.highlight
-    readonly property color accentTextColor: hostTheme ? hostTheme.accentText : systemColors.highlightedText
-    readonly property color goodColor: hostTheme && hostTheme.ready ? hostTheme.ready : "#2ea043"
     readonly property color badColor: hostTheme && hostTheme.red ? hostTheme.red : "#d64541"
-    readonly property color warnColor: hostTheme && hostTheme.orange ? hostTheme.orange : "#e27d1e"
     readonly property color animeColor: "#e9407a"
     readonly property real cornerScale: hostTheme ? hostTheme.corner : 1
     // The AniDB logo drawn for this theme: dark ink on light windows, light ink on dark ones.
     readonly property bool darkTheme: (windowColor.r * 0.299 + windowColor.g * 0.587 + windowColor.b * 0.114) < 0.5
 
-    // The same window sizes as TME's size button; MediaFlo before setWindowSize only maximizes or goes full screen.
-    readonly property bool canSizeWindow: typeof host?.setWindowSize === "function"
+    // The same window sizes as MediaFlo's other plugin windows.
     readonly property string windowSize: job.windowSize ?? (job.fullScreen ? "fullScreen" : "standard")
-    readonly property var windowSizes: (canSizeWindow ? [
+    readonly property var windowSizes: [
         { label: qsTr("Small"), value: "small" },
         { label: qsTr("Standard"), value: "standard" },
-        { label: qsTr("Large"), value: "large" }
-    ] : [{ label: qsTr("Standard"), value: "standard" }]).concat([
+        { label: qsTr("Large"), value: "large" },
         { label: qsTr("Maximize"), value: "maximized" },
         { label: qsTr("Full screen"), value: "fullScreen", shortcut: "F11" }
-    ])
+    ]
 
     readonly property var titleLanguages: [
         { text: qsTr("English"), value: "english" },
@@ -71,20 +64,51 @@ Rectangle {
     ]
 
     property bool dirty: false
-    property string notice: ""
-    property bool noticeOk: true
+    // AniDB's state from the adapter: {pausedFor, animeCount, cacheBytes}.
+    property var anidb: ({})
+
+    function refreshAniDB() {
+        const answer = host ? host.queryMetadata("status", {}) : ""
+        try {
+            anidb = answer ? JSON.parse(answer) : {}
+        } catch (error) {
+            anidb = {}
+        }
+    }
+
+    function clearCache() {
+        const answer = host.queryMetadata("clearCache", {})
+        let freed = 0
+        try {
+            freed = answer ? JSON.parse(answer).freed : 0
+        } catch (error) {
+            freed = 0
+        }
+        if (answer)
+            host.showMessage(qsTr("Cleared %1 of cached anime. Each is fetched again when next needed.").arg(sizeText(freed)), "good")
+        else
+            host.showMessage(qsTr("Could not clear the cache."), "bad")
+        refreshAniDB()
+    }
+
+    function sizeText(bytes) {
+        if (bytes >= 1024 * 1024)
+            return qsTr("%1 MB").arg((bytes / (1024 * 1024)).toFixed(1))
+        return qsTr("%1 KB").arg(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))
+    }
+
+    Timer {
+        // A ban pause counts down, and matching in MediaFlo fills the cache, so the card stays current while open.
+        interval: 60000
+        repeat: true
+        running: !!root.host
+        onTriggered: root.refreshAniDB()
+    }
 
     SystemPalette { id: systemColors }
 
     function setWindowSize(name) {
-        if (canSizeWindow)
-            host.setWindowSize(name)
-        else if (name === "fullScreen")
-            host.showFullScreen()
-        else if (name === "maximized")
-            host.showMaximized()
-        else
-            host.showNormal()
+        host.setWindowSize(name)
     }
 
     readonly property string defaultClient: "animematch"
@@ -105,16 +129,14 @@ Rectangle {
         let client = clientField.text.trim().toLowerCase()
         let version = versionField.text.trim()
         if (client !== "" && !/^[a-z0-9]+$/.test(client)) {
-            notice = qsTr("AniDB client names use only lowercase letters and digits.")
-            noticeOk = false
+            host.showMessage(qsTr("AniDB client names use only lowercase letters and digits."), "bad")
             return false
         }
         if (version !== "" && !/^[0-9]+$/.test(version)) {
-            notice = qsTr("The client version is a whole number, such as 1.")
-            noticeOk = false
+            host.showMessage(qsTr("The client version is a whole number, such as 1."), "bad")
             return false
         }
-        // The registered defaults are stored as empty, so a later AnimeMatch can change them.
+        // The registered defaults are stored as empty, so a later AniMatch can change them.
         if (client === defaultClient || client === "")
             client = ""
         if (version === defaultClientVersion || version === "")
@@ -127,11 +149,9 @@ Rectangle {
         })
         if (ok !== false) {
             dirty = false
-            notice = qsTr("Saved. AnimeMatch uses these settings from the next search.")
-            noticeOk = true
+            host.showMessage(qsTr("Saved. AniMatch uses these settings from the next search."), "good")
         } else {
-            notice = qsTr("Could not save the settings.")
-            noticeOk = false
+            host.showMessage(qsTr("Could not save the settings."), "bad")
         }
         return ok !== false
     }
@@ -141,259 +161,17 @@ Rectangle {
     function setPreferred(source, checked) {
         if (!supported)
             return
-        if (host.preferSource(checked ? source.key : "") === false) {
-            notice = qsTr("%1 could not be made the preferred source.").arg(source.name)
-            noticeOk = false
-        }
+        if (host.preferSource(checked ? source.key : "") === false)
+            host.showMessage(qsTr("%1 could not be made the preferred source.").arg(source.name), "bad")
     }
 
-    onDirtyChanged: if (dirty) notice = ""
-    Component.onCompleted: load()
-
-    // MediaFlo's line icons, drawn in `ink`.
-    component Glyph: Image {
-        property string iconName: ""
-        property color ink: root.textColor
-        readonly property string drawing: root.hostIcons[iconName] || ""
-        visible: drawing !== ""
-        width: 16
-        height: 16
-        sourceSize: Qt.size(width, height)
-        source: visible ? "data:image/svg+xml;utf8," + encodeURIComponent(drawing.replace("COLOR", String(ink))) : ""
+    Component.onCompleted: {
+        load()
+        refreshAniDB()
     }
-
-    // A small rounded label with a coloured dot, as MediaFlo marks states.
-    component StatePill: Rectangle {
-        property string label: ""
-        property color tone: root.mutedColor
-        implicitWidth: pillText.implicitWidth + 28
-        implicitHeight: 20
-        radius: root.cornerScale > 0 ? height / 2 : 2
-        color: Qt.rgba(tone.r, tone.g, tone.b, 0.16)
-        border.width: 1
-        border.color: Qt.rgba(tone.r, tone.g, tone.b, 0.4)
-        Accessible.ignored: true
-        Rectangle {
-            x: 9
-            anchors.verticalCenter: parent.verticalCenter
-            width: 6
-            height: 6
-            radius: 3
-            color: parent.tone
-        }
-        Text {
-            id: pillText
-            x: 19
-            anchors.verticalCenter: parent.verticalCenter
-            text: parent.label
-            textFormat: Text.PlainText
-            color: root.textColor
-            font.pixelSize: 11
-            font.weight: Font.DemiBold
-        }
-    }
-
-    component Hint: Text {
-        Layout.fillWidth: true
-        color: root.mutedColor
-        font.pixelSize: 11
-        wrapMode: Text.WordWrap
-    }
-
-    // A Settings card: panel, rounded, with a title and a short description.
-    component Card: Rectangle {
-        id: card
-        property string title: ""
-        property string description: ""
-        default property alias content: body.data
-        Layout.fillWidth: true
-        implicitHeight: cardContent.implicitHeight + 30
-        radius: 14 * root.cornerScale
-        color: root.panelColor
-        border.color: root.borderColor
-        ColumnLayout {
-            id: cardContent
-            anchors { fill: parent; margins: 15 }
-            spacing: 11
-            Text {
-                Layout.fillWidth: true
-                text: card.title
-                color: root.textColor
-                font.pixelSize: 15
-                font.weight: Font.DemiBold
-            }
-            Text {
-                Layout.fillWidth: true
-                visible: card.description !== ""
-                text: card.description
-                color: root.mutedColor
-                font.pixelSize: 12
-                wrapMode: Text.WordWrap
-            }
-            ColumnLayout {
-                id: body
-                Layout.fillWidth: true
-                spacing: 12
-            }
-        }
-    }
-
-    // A muted label over its control, as in Settings.
-    component Labeled: ColumnLayout {
-        property string label: ""
-        Layout.fillWidth: true
-        spacing: 5
-        Text {
-            text: parent.label
-            color: root.mutedColor
-            font.pixelSize: 12
-        }
-    }
-
-    component FormTextField: TextField {
-        id: field
-        Layout.fillWidth: true
-        implicitHeight: 36
-        leftPadding: 10
-        rightPadding: 10
-        font.pixelSize: 13
-        verticalAlignment: TextInput.AlignVCenter
-        color: root.textColor
-        placeholderTextColor: root.mutedColor
-        selectionColor: root.accentColor
-        selectedTextColor: root.accentTextColor
-        opacity: enabled ? 1 : 0.48
-        selectByMouse: true
-        onTextEdited: root.dirty = true
-        Accessible.role: Accessible.EditableText
-        background: Rectangle {
-            radius: 8 * root.cornerScale
-            color: root.windowColor
-            border.width: field.activeFocus ? 1 : 0
-            border.color: root.accentColor
-        }
-    }
-
-    component ActionButton: Button {
-        id: button
-        property bool primary: false
-        property bool danger: false
-        property string iconName: ""
-        property string tip: ""
-        readonly property color ink: primary ? root.accentTextColor : danger ? root.badColor : root.textColor
-        padding: 8
-        leftPadding: 14
-        rightPadding: 14
-        implicitHeight: 34
-        opacity: enabled ? 1 : 0.48
-        Accessible.name: text
-        ToolTip.visible: hovered && tip !== ""
-        ToolTip.text: tip
-        ToolTip.delay: 500
-        contentItem: Item {
-            implicitWidth: caption.implicitWidth + (glyph.visible ? 22 : 0)
-            implicitHeight: caption.implicitHeight
-            Row {
-                anchors.centerIn: parent
-                spacing: 6
-                Glyph {
-                    id: glyph
-                    anchors.verticalCenter: parent.verticalCenter
-                    iconName: button.iconName
-                    ink: button.ink
-                }
-                Text {
-                    id: caption
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: button.text
-                    color: button.ink
-                    font.pixelSize: 13
-                    font.weight: Font.DemiBold
-                }
-            }
-        }
-        background: Rectangle {
-            radius: 8 * root.cornerScale
-            color: button.primary ? (button.down ? Qt.darker(root.accentColor, 1.15) : button.hovered ? Qt.lighter(root.accentColor, 1.1) : root.accentColor)
-                   : button.down || button.hovered ? root.raisedColor : "transparent"
-            border.width: button.primary && !button.activeFocus ? 0 : 1
-            border.color: button.activeFocus ? (button.primary ? root.textColor : root.accentColor) : root.borderColor
-        }
-    }
-
-    component FormSelect: ComboBox {
-        id: select
-        Layout.preferredWidth: 300
-        Layout.maximumWidth: 360
-        textRole: "text"
-        valueRole: "value"
-        font.pixelSize: 12
-        implicitHeight: 36
-        leftPadding: 10
-        rightPadding: 28
-        opacity: enabled ? 1 : 0.48
-        property bool setting: true
-        onActivated: if (setting) root.dirty = true
-        contentItem: Text {
-            text: select.displayText
-            color: root.textColor
-            font.pixelSize: select.font.pixelSize
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-        }
-        indicator: Text {
-            x: select.width - width - 10
-            y: (select.height - height) / 2
-            text: select.popup.visible ? "\u2303" : "\u2304"
-            color: root.mutedColor
-            font.pixelSize: 12
-        }
-        background: Rectangle {
-            color: root.windowColor
-            radius: 8 * root.cornerScale
-            border.width: select.visualFocus || select.popup.visible ? 1 : 0
-            border.color: root.accentColor
-        }
-        delegate: ItemDelegate {
-            id: option
-            required property int index
-            required property var modelData
-            width: ListView.view ? ListView.view.width : select.width
-            height: 32
-            leftPadding: 8
-            rightPadding: 8
-            highlighted: select.highlightedIndex === index
-            contentItem: Text {
-                text: option.modelData.text
-                color: root.textColor
-                font.pixelSize: select.font.pixelSize
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-            background: Rectangle {
-                radius: 6 * root.cornerScale
-                color: select.currentIndex === option.index || option.highlighted ? root.selectedColor
-                       : option.hovered ? root.panelColor : "transparent"
-            }
-        }
-        popup: Popup {
-            y: select.height + 2
-            width: select.width
-            implicitHeight: select.count * 32 + 8
-            padding: 4
-            background: Rectangle {
-                radius: 8 * root.cornerScale
-                color: root.raisedColor
-                border.color: root.borderColor
-            }
-            contentItem: ListView {
-                clip: true
-                interactive: false
-                model: select.popup.visible ? select.delegateModel : null
-                currentIndex: select.highlightedIndex
-            }
-        }
-    }
+    // Coming back to the window after matching in MediaFlo shows the cache as it is now.
+    readonly property bool windowActive: Window.active
+    onWindowActiveChanged: if (windowActive) refreshAniDB()
 
     // Text with links that open in the browser.
     component LinkText: Text {
@@ -407,7 +185,7 @@ Rectangle {
         HoverHandler { cursorShape: parent.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
     }
 
-    // A provider's credit in the About popup: its badge, the attribution it asks for, and how AnimeMatch follows its rules.
+    // A provider's credit in the About popup: its badge, the attribution it asks for, and how AniMatch follows its rules.
     component ProviderCredit: ColumnLayout {
         property string name: ""
         property string badge: ""
@@ -441,49 +219,11 @@ Rectangle {
         }
     }
 
-    component FormSwitch: Switch {
-        id: toggle
-        implicitHeight: 26
-        padding: 0
-        spacing: 9
-        opacity: enabled ? 1 : 0.48
-        // Off for switches that change the view rather than a setting.
-        property bool setting: true
-        onToggled: if (setting) root.dirty = true
-        indicator: Rectangle {
-            width: 38
-            height: 22
-            y: (toggle.height - height) / 2
-            radius: root.cornerScale > 0 ? 11 : 2
-            color: toggle.checked ? root.accentColor : root.borderColor
-            border.width: toggle.visualFocus ? 1 : 0
-            border.color: root.textColor
-            Behavior on color { ColorAnimation { duration: 140 } }
-            Rectangle {
-                width: 18
-                height: 18
-                x: toggle.checked ? parent.width - width - 2 : 2
-                y: 2
-                radius: root.cornerScale > 0 ? 9 : 2
-                color: "white"
-                Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-            }
-        }
-        contentItem: Text {
-            leftPadding: toggle.indicator.width + toggle.spacing
-            text: toggle.text
-            color: root.textColor
-            font.pixelSize: 12
-            verticalAlignment: Text.AlignVCenter
-            wrapMode: Text.WordWrap
-        }
-    }
-
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        // Header: AnimeMatch's logo and name, the About button that credits AniDB, and the window size.
+        // Header: AniMatch's logo and name, the About button that credits AniDB, and the window size.
         RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: 22
@@ -498,12 +238,12 @@ Rectangle {
                 source: Qt.resolvedUrl("logo.svg")
                 sourceSize: Qt.size(80, 80)
                 smooth: true
-                Accessible.name: qsTr("AnimeMatch logo")
+                Accessible.name: qsTr("AniMatch logo")
             }
             ColumnLayout {
                 spacing: 1
                 Text {
-                    text: qsTr("AnimeMatch")
+                    text: qsTr("AniMatch")
                     color: root.textColor
                     font.pixelSize: 21
                     font.weight: Font.Bold
@@ -517,57 +257,19 @@ Rectangle {
             }
             Item { Layout.fillWidth: true }
 
-            ActionButton {
-                id: aboutButton
+            AboutButton {
                 objectName: "animeMatchAbout"
-                implicitWidth: 30
-                implicitHeight: 30
-                padding: 0
-                leftPadding: 0
-                rightPadding: 0
-                iconName: "info"
-                Accessible.name: qsTr("About AnimeMatch")
-                ToolTip.text: Accessible.name
-                ToolTip.visible: hovered && !aboutPopup.visible
-                ToolTip.delay: 500
-                onClicked: aboutPopup.visible ? aboutPopup.close() : aboutPopup.open()
-
-                Popup {
-                    id: aboutPopup
-                    objectName: "animeMatchAboutPopup"
-                    y: aboutButton.height + 4
-                    x: aboutButton.width - width
-                    width: 360
-                    padding: 14
-                    focus: true
-                    background: Rectangle {
-                        radius: 10 * root.cornerScale
-                        color: root.panelColor
-                        border.color: root.borderColor
-                    }
-                    contentItem: ColumnLayout {
-                        spacing: 8
-                        Text {
-                            text: root.job.pluginVersion ? qsTr("About AnimeMatch %1").arg(root.job.pluginVersion) : qsTr("About AnimeMatch")
-                            color: root.textColor
-                            font.pixelSize: 14
-                            font.weight: Font.Bold
-                        }
-                        // One credit per provider AnimeMatch uses. A new provider adds its own ProviderCredit here.
-                        ProviderCredit {
-                            objectName: "anidbCredit"
-                            name: "AniDB"
-                            badge: root.darkTheme ? "anidb-dark.svg" : "anidb.svg"
-                            attribution: qsTr("Anime information from AniDB (<a href=\"https://anidb.net\">anidb.net</a>), used under AniDB's API terms. AnimeMatch is not affiliated with or endorsed by AniDB.")
-                            note: qsTr("AnimeMatch caches what AniDB sends and asks it at most once every two and a half seconds, following AniDB's rules for its API.")
-                        }
-                        LinkText {
-                            text: qsTr("Season mapping from the community <a href=\"https://github.com/Anime-Lists/anime-lists\">Anime-Lists</a> project.")
-                        }
-                        LinkText {
-                            text: qsTr("Free software under the MIT License, provided as is.") + " <a href=\"https://github.com/mjtappert/AnimeMatch\">github.com/mjtappert/AnimeMatch</a>"
-                        }
-                    }
+                license: qsTr("Free software under the MIT License, provided as is.")
+                // One credit per provider AniMatch uses. A new provider adds its own ProviderCredit here.
+                ProviderCredit {
+                    objectName: "anidbCredit"
+                    name: "AniDB"
+                    badge: root.darkTheme ? "anidb-dark.svg" : "anidb.svg"
+                    attribution: qsTr("Anime information from AniDB (<a href=\"https://anidb.net\">anidb.net</a>), used under AniDB's API terms. AniMatch is not affiliated with or endorsed by AniDB.")
+                    note: qsTr("AniMatch caches what AniDB sends and asks it at most once every two and a half seconds, following AniDB's rules for its API.")
+                }
+                LinkText {
+                    text: qsTr("Season mapping from the community <a href=\"https://github.com/Anime-Lists/anime-lists\">Anime-Lists</a> project.")
                 }
             }
 
@@ -580,11 +282,9 @@ Rectangle {
                 leftPadding: 0
                 rightPadding: 0
                 iconName: root.job.fullScreen || root.job.maximized ? "collapse" : "expand"
+                tip: qsTr("Window size")
                 Accessible.name: qsTr("Window size")
                 Accessible.role: Accessible.ButtonMenu
-                ToolTip.text: Accessible.name
-                ToolTip.visible: hovered && !windowMenu.visible
-                ToolTip.delay: 500
                 enabled: !!root.host
                 onClicked: windowMenu.visible ? windowMenu.close() : windowMenu.open()
 
@@ -654,16 +354,6 @@ Rectangle {
                         }
                     }
                 }
-                contentItem: Item {
-                    Glyph {
-                        anchors.centerIn: parent
-                        width: 14
-                        height: 14
-                        iconName: sizeButton.iconName
-                        ink: sizeButton.ink
-                        Accessible.ignored: true
-                    }
-                }
             }
         }
 
@@ -709,7 +399,7 @@ Rectangle {
                         spacing: 3
                         Text {
                             Layout.fillWidth: true
-                            text: !root.supported ? qsTr("Update MediaFlo to use AnimeMatch")
+                            text: !root.supported ? qsTr("Update MediaFlo to use AniMatch")
                                   : root.preferredName !== "" ? qsTr("%1 is MediaFlo's preferred source").arg(root.preferredName)
                                   : qsTr("%1 is searched alongside MediaFlo's other sources").arg(root.sourceNames)
                             color: root.textColor
@@ -719,7 +409,7 @@ Rectangle {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: !root.supported ? qsTr("AnimeMatch needs MediaFlo 1.14.0 or later, which can use plugins as metadata sources.")
+                            text: !root.supported ? qsTr("AniMatch needs MediaFlo 1.14.5 or later.")
                                   : root.preferredName !== "" ? qsTr("Find matches and Match all search %1 first, and %1 wins ties with the other sources.").arg(root.preferredName)
                                   : qsTr("Find matches and Match all also search %1. Turn on a switch below to search it first.").arg(root.sourceNames)
                             color: root.mutedColor
@@ -731,7 +421,7 @@ Rectangle {
 
                 Card {
                     title: qsTr("Matching")
-                    description: qsTr("How AnimeMatch searches AniDB and names what it finds.")
+                    description: qsTr("How AniMatch searches AniDB and names what it finds.")
                     enabled: root.supported
                     opacity: enabled ? 1 : 0.6
                     // One switch per source the plugin offers, so a new provider gets its own automatically.
@@ -740,7 +430,6 @@ Rectangle {
                         FormSwitch {
                             required property var modelData
                             objectName: "preferredSwitch-" + modelData.key
-                            setting: false
                             Layout.fillWidth: true
                             text: qsTr("Use %1 as MediaFlo's preferred source").arg(modelData.name)
                             checked: root.preferredKey === modelData.key
@@ -760,6 +449,7 @@ Rectangle {
                             objectName: "titleLanguage"
                             model: root.titleLanguages
                             Accessible.name: qsTr("Title language")
+                            onActivated: root.dirty = true
                         }
                     }
                     Hint {
@@ -771,19 +461,28 @@ Rectangle {
                         Layout.fillWidth: true
                         text: qsTr("Map TV seasons to AniDB entries")
                         checked: true
+                        onToggled: root.dirty = true
                     }
                     Hint {
                         text: qsTr("AniDB lists each season as its own anime. With this on, Season 2 episodes come from the AniDB entry for the second season, found with the Anime-Lists mapping. Season 0 is AniDB's specials.")
                     }
                 }
 
-                // Settings of each provider AnimeMatch uses, one card each. A new provider adds its own card here.
+                // Settings of each provider AniMatch uses, one card each. A new provider adds its own card here.
                 Card {
                     objectName: "anidbCard"
                     title: qsTr("AniDB")
-                    description: qsTr("Advanced: the AniDB client AnimeMatch names in its requests. AnimeMatch's registered client, animematch version 1, works for everyone.")
+                    description: qsTr("Advanced: the AniDB client AniMatch names in its requests. AniMatch's registered client, animematch version 1, works for everyone.")
                     enabled: root.supported
                     opacity: enabled ? 1 : 0.6
+                    StatusPill {
+                        objectName: "anidbStatus"
+                        readonly property real pausedFor: root.anidb.pausedFor || 0
+                        visible: root.anidb.pausedFor !== undefined
+                        label: pausedFor > 0 ? qsTr("AniDB paused for %1 h after a ban").arg(Math.ceil(pausedFor / 3600))
+                                             : qsTr("AniDB ready")
+                        level: pausedFor > 0 ? "warning" : "good"
+                    }
                     GridLayout {
                         Layout.fillWidth: true
                         columns: root.wide ? 2 : 1
@@ -797,6 +496,7 @@ Rectangle {
                                 placeholderText: root.defaultClient
                                 maximumLength: 32
                                 Accessible.name: qsTr("AniDB client name")
+                                onTextEdited: root.dirty = true
                             }
                         }
                         Labeled {
@@ -810,6 +510,7 @@ Rectangle {
                                 maximumLength: 6
                                 inputMethodHints: Qt.ImhDigitsOnly
                                 Accessible.name: qsTr("AniDB client version")
+                                onTextEdited: root.dirty = true
                             }
                         }
                     }
@@ -819,10 +520,39 @@ Rectangle {
                 }
 
                 Card {
-                    title: qsTr("How AnimeMatch uses AniDB")
+                    objectName: "cacheCard"
+                    title: qsTr("Cache")
+                    description: qsTr("What AniMatch keeps on this computer so it asks AniDB as little as possible.")
+                    enabled: root.supported
+                    opacity: enabled ? 1 : 0.6
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Text {
+                            objectName: "cacheSummary"
+                            Layout.fillWidth: true
+                            text: !root.anidb.animeCount ? qsTr("No anime cached yet.")
+                                  : qsTr("%n anime, %1", "", root.anidb.animeCount).arg(root.sizeText(root.anidb.cacheBytes || 0))
+                            color: root.textColor
+                            font.pixelSize: 12
+                            wrapMode: Text.WordWrap
+                        }
+                        ActionButton {
+                            objectName: "clearCacheButton"
+                            text: qsTr("Clear cache")
+                            iconName: "trash"
+                            enabled: (root.anidb.animeCount || 0) > 0
+                            tip: qsTr("Forget the cached anime. AniDB's title list, the season mapping and any ban pause are kept.")
+                            onClicked: root.clearCache()
+                        }
+                    }
+                }
+
+                Card {
+                    title: qsTr("How AniMatch uses AniDB")
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("AniDB asks apps to go easy on its servers, so AnimeMatch waits at least two and a half seconds between requests and keeps what it fetches on this computer. Each anime is fetched at most once a day, or once a week after it has finished airing. Searches use AniDB's title list, downloaded at most once a day, so new titles can take a day to appear. If AniDB ever bans this computer, AnimeMatch stops asking for 24 hours.")
+                        text: qsTr("AniDB asks apps to go easy on its servers, so AniMatch waits at least two and a half seconds between requests and keeps what it fetches on this computer. Each anime is fetched at most once a day, or once a week after it has finished airing. Searches use AniDB's title list, downloaded at most once a day, so new titles can take a day to appear. If AniDB ever bans this computer, AniMatch stops asking for 24 hours.")
                         color: root.textColor
                         font.pixelSize: 12
                         lineHeight: 1.2
@@ -843,24 +573,9 @@ Rectangle {
                 anchors.leftMargin: 22
                 anchors.rightMargin: 22
                 spacing: 8
-                Rectangle {
-                    visible: status.result
-                    Layout.preferredWidth: 8
-                    Layout.preferredHeight: 8
-                    radius: 4
-                    color: root.noticeOk ? root.goodColor : root.badColor
-                }
-                Text {
-                    id: status
+                Hint {
                     objectName: "animeMatchStatus"
-                    readonly property bool result: root.notice !== ""
-                    Layout.fillWidth: true
-                    text: result ? root.notice : root.dirty ? qsTr("Save to keep your changes.") : ""
-                    color: result ? (root.noticeOk ? root.goodColor : root.badColor) : root.mutedColor
-                    font.pixelSize: result ? 12 : 11
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
+                    text: root.dirty ? qsTr("Save to keep your changes.") : ""
                 }
                 ActionButton {
                     objectName: "saveButton"

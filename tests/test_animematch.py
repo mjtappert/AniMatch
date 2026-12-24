@@ -1,4 +1,5 @@
 import gzip
+import json
 import os
 import sys
 import tempfile
@@ -181,13 +182,27 @@ def item(kind="tv", season=1, episode=1):
     return SimpleNamespace(kind=kind, season=season, episode=episode)
 
 
-class AnimeMatchTests(unittest.TestCase):
+class AniMatchTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent)
         self.addCleanup(temp.cleanup)
         self.folder = temp.name
         self.host = Host(self.folder)
         self.client = animematch.SOURCES["anidb"].client(self.host)
+
+    def test_the_window_can_read_anidbs_state_and_clear_cached_anime_but_not_the_ban(self):
+        self.client.anime(100)
+        folder = Path(self.folder) / "anidb"
+        (folder / "banned").write_text(str(time.time()), encoding="utf-8")
+        status = json.loads(animematch.query("status", {}, self.host))
+        self.assertEqual(status["animeCount"], 1)
+        self.assertGreater(status["pausedFor"], 23 * 3600)
+        self.assertGreater(status["cacheBytes"], 0)
+        self.assertGreater(json.loads(animematch.query("clearCache", {}, self.host))["freed"], 0)
+        self.assertEqual(json.loads(animematch.query("status", {}, self.host))["animeCount"], 0)
+        self.assertNotIn("anime", self.host.memory.get("anidb", {}))
+        self.assertTrue((folder / "banned").exists())
+        self.assertEqual(animematch.query("nonsense", {}, self.host), "")
 
     def test_search_ranks_exact_titles_first_and_shows_the_chosen_language(self):
         results = self.client.search("tv", "attack on titan")
