@@ -13,6 +13,8 @@ Rectangle {
     implicitWidth: 760
     implicitHeight: 680
     color: windowColor
+    // MediaFlo's messages float above the footer bar.
+    property int messageInset: footerBar.visible ? footerBar.height : 0
 
     readonly property var host: typeof transcoder === "undefined" ? null : transcoder // qmllint disable unqualified
     readonly property var hostTheme: typeof theme === "undefined" ? null : theme // qmllint disable unqualified
@@ -564,6 +566,7 @@ Rectangle {
 
         // The footer bar of MediaFlo's Settings: status on the left, actions on the right.
         Rectangle {
+            id: footerBar
             Layout.fillWidth: true
             implicitHeight: 58
             color: root.windowColor
