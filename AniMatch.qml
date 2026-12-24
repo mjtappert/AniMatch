@@ -111,14 +111,14 @@ Rectangle {
         host.setWindowSize(name)
     }
 
-    readonly property string defaultClient: "animematch"
+    readonly property string defaultClient: "animatch"
     readonly property string defaultClientVersion: "1"
 
     function load() {
         const language = saved.titleLanguage || "english"
         languageChoice.currentIndex = Math.max(0, titleLanguages.findIndex(entry => entry.value === language))
         mapSwitch.checked = saved.mapSeasons !== false && saved.mapSeasons !== "false"
-        clientField.text = saved.client || defaultClient
+        clientField.text = saved.client && saved.client !== "animematch" ? saved.client : defaultClient
         versionField.text = saved.clientVersion ? String(saved.clientVersion) : defaultClientVersion
         dirty = false
     }
@@ -472,7 +472,7 @@ Rectangle {
                 Card {
                     objectName: "anidbCard"
                     title: qsTr("AniDB")
-                    description: qsTr("Advanced: the AniDB client AniMatch names in its requests. AniMatch's registered client, animematch version 1, works for everyone.")
+                    description: qsTr("Advanced: the AniDB client AniMatch names in its requests. AniMatch's registered client, animatch version 1, works for everyone.")
                     enabled: root.supported
                     opacity: enabled ? 1 : 0.6
                     StatusPill {

@@ -30,7 +30,7 @@ from the latest [release](https://github.com/mjtappert/AniMatch/releases).
    metadata**.
 2. Under **Matching**, choose the **Title language** and whether to **Map TV seasons to AniDB entries**. Turn on **Use
    AniDB as MediaFlo's preferred source** to search AniDB first; it takes effect at once.
-3. AniDB asks every app to use a registered client. AniMatch's registered client, `animematch` version 1, is filled
+3. AniDB asks every app to use a registered client. AniMatch's registered client, `animatch` version 1, is filled
    in under **AniDB** and works for everyone, so there is nothing to register. To use an HTTP client you registered
    yourself, enter its name and version there instead.
 4. Click **Save**.
@@ -61,7 +61,7 @@ seasons onto that:
   it tries again after an hour. New titles can take a day to appear,
   and search results have no year until the anime has been fetched once.
 - **Bans are respected.** If AniDB ever reports a ban, AniMatch stops asking AniDB for 24 hours and says so.
-- **A registered client** names every request: AniMatch's own, `animematch` version 1, unless you enter yours.
+- **A registered client** names every request: AniMatch's own, `animatch` version 1, unless you enter yours.
 
 The Anime-Lists mapping comes from GitHub, not AniDB, and is downloaded at most once a week.
 
