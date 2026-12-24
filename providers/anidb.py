@@ -1,7 +1,7 @@
-"""AniDB (https://anidb.net) as an AnimeMatch provider.
+"""AniDB (https://anidb.net) as an AniMatch provider.
 
 AniDB's rules for its HTTP API, which this provider follows (https://wiki.anidb.net/HTTP_API_Definition):
-- Every request names a client registered at anidb.net and its version: AnimeMatch's registered "animematch" version
+- Every request names a client registered at anidb.net and its version: AniMatch's registered "animematch" version
   1, unless the plugin window names another.
 - Never more than one request every two seconds: host.wait(2.5) comes before every request to AniDB, the title dump
   included, and MediaFlo shares that pause across every thread and client of this plugin.
@@ -84,7 +84,7 @@ def parse_titles(content):
 
 
 class Anime:
-    """The parts of an AniDB anime reply AnimeMatch uses."""
+    """The parts of an AniDB anime reply AniMatch uses."""
 
     def __init__(self, aid, content):
         node = ElementTree.fromstring(content)
@@ -166,8 +166,8 @@ class AniDB(Provider):
     KINDS = ("tv", "movie")
     SITE = "https://anidb.net"
     ATTRIBUTION = ("Anime information from AniDB (anidb.net), used under AniDB's API terms. "
-                   "AnimeMatch is not affiliated with or endorsed by AniDB.")
-    # A plain text badge drawn for AnimeMatch, not AniDB's own logo.
+                   "AniMatch is not affiliated with or endorsed by AniDB.")
+    # A plain text badge drawn for AniMatch, not AniDB's own logo.
     LOGO = "anidb.svg"
     LOGO_DARK = "anidb-dark.svg"
     UNIQUE_ID = "anidb"
@@ -195,12 +195,12 @@ class AniDB(Provider):
         left = cache.paused_for(self.folder / "banned", BAN_PAUSE)
         if left:
             hours = max(1, round(left / cache.HOUR))
-            raise ValueError(f"AniDB has banned requests from this computer for now. AnimeMatch will not ask AniDB again "
+            raise ValueError(f"AniDB has banned requests from this computer for now. AniMatch will not ask AniDB again "
                              f"for about {hours} hour{'s' if hours != 1 else ''}, as AniDB's rules require.")
 
     def banned(self):
         cache.mark(self.folder / "banned")
-        raise ValueError("AniDB has banned requests from this computer. AnimeMatch will not ask AniDB again for 24 "
+        raise ValueError("AniDB has banned requests from this computer. AniMatch will not ask AniDB again for 24 "
                          "hours, as AniDB's rules require.")
 
     def get(self, url, **params):
@@ -220,7 +220,7 @@ class AniDB(Provider):
         try:
             node = ElementTree.fromstring(content)
         except ElementTree.ParseError as error:
-            raise ValueError("AniDB sent a reply AnimeMatch could not read.") from error
+            raise ValueError("AniDB sent a reply AniMatch could not read.") from error
         if node.tag == "error":
             text = (node.text or "").strip()
             if "banned" in text.lower():
@@ -228,7 +228,7 @@ class AniDB(Provider):
             if node.get("code") == "302" or "client" in text.lower():
                 raise ValueError(f'AniDB refused the request: the client "{self.client_name}" version {self.client_version} '
                                  "is not registered with AniDB. Check the client name and version under AniDB in "
-                                 "AnimeMatch's settings.")
+                                 "AniMatch's settings.")
             raise ValueError(f"AniDB: {text or 'the request failed'}.")
         return content
 
@@ -288,7 +288,7 @@ class AniDB(Provider):
                     if not path.is_file() and isinstance(error, ValueError):
                         raise
             if not path.is_file():
-                raise ValueError("Could not download AniDB's title list, which searching needs. AnimeMatch tries "
+                raise ValueError("Could not download AniDB's title list, which searching needs. AniMatch tries "
                                  "again within the hour.")
             stamp = path.stat().st_mtime
             index = self.memory.get("titles")
@@ -299,7 +299,7 @@ class AniDB(Provider):
     @staticmethod
     def tried_titles(attempt, have_copy):
         """Whether the title dump was asked for recently enough to wait: a day with a copy on disk, an hour without.
-        An attempt at another address, such as one an older AnimeMatch used, does not count."""
+        An attempt at another address, such as one an older AniMatch used, does not count."""
         try:
             address = attempt.read_text(encoding="utf-8").strip()
         except OSError:

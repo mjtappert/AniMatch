@@ -1,12 +1,14 @@
 {
   "api": 1,
   "id": "animematch",
-  "name": "AnimeMatch",
+  "name": "AniMatch",
   "icon": "search",
   "logo": "logo.svg",
-  "version": "0.2.1",
-  "entry": "AnimeMatch.qml",
+  "symbol": "symbol.svg",
+  "version": "0.3.0",
+  "mediaflo": "1.14.5",
+  "entry": "AniMatch.qml",
   "metadata": "animematch.py",
-  "updates": "mjtappert/AnimeMatch",
+  "updates": "mjtappert/AniMatch",
   "color": "#e9407a"
 }

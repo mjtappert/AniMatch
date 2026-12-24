@@ -1,4 +1,4 @@
-"""AnimeMatch's metadata providers: a small registry and the Provider base class each one extends.
+"""AniMatch's metadata providers: a small registry and the Provider base class each one extends.
 
 animematch.py loads this package as "animematch_providers" and offers every registered provider to MediaFlo as one of
 the plugin's SOURCES (MediaFlo ID "animematch.<KEY>"). To add a source such as AniList, MyAnimeList, or Kitsu, write a
@@ -18,7 +18,7 @@ def get(key):
     try:
         return PROVIDERS[key]
     except KeyError:
-        raise ValueError(f"AnimeMatch has no provider called {key}.") from None
+        raise ValueError(f"AniMatch has no provider called {key}.") from None
 
 
 def switch(value):

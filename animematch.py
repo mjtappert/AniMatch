@@ -1,4 +1,4 @@
-"""AnimeMatch's MediaFlo metadata adapter: offers each provider to MediaFlo as one of the plugin's SOURCES.
+"""AniMatch's MediaFlo metadata adapter: offers each provider to MediaFlo as one of the plugin's SOURCES.
 
 The provider code lives in providers/ (one module per source) and the pieces they share in shared/. MediaFlo loads
 this file by path, so the two packages are loaded here under names of their own, which no other plugin's modules can
@@ -32,3 +32,34 @@ providers = _package("animematch_providers", HERE / "providers")
 # Each provider class has the attributes MediaFlo reads from a source (NAME, KINDS, SITE, ATTRIBUTION, LOGO,
 # LOGO_DARK, FIELDS, UNIQUE_ID, title_url, client), so the class itself is the entry.
 SOURCES = dict(providers.PROVIDERS)
+
+
+def query(name, options, host):
+    """Quick answers for AniMatch's window, run on MediaFlo's main thread without touching the network.
+
+    "status" gives AniDB's state as JSON: {"pausedFor": seconds left of a ban pause, "animeCount": anime kept on this
+    computer, "cacheBytes": size of every cached file}. "clearCache" forgets the cached anime, so each is fetched
+    again when next needed, and answers with the bytes freed. The title list and season mapping stay, since AniDB and
+    Anime-Lists allow downloading them only so often, and so does any ban pause."""
+    import json
+
+    from animematch_providers.anidb import BAN_PAUSE
+    from animematch_shared import cache
+
+    folder = host.data_folder
+    anime = folder / "anidb" / "anime"
+    if name == "status":
+        files = [path for path in folder.rglob("*") if path.is_file()]
+        return json.dumps({
+            "pausedFor": round(cache.paused_for(folder / "anidb" / "banned", BAN_PAUSE)),
+            "animeCount": sum(1 for path in anime.glob("*.xml")) if anime.is_dir() else 0,
+            "cacheBytes": sum(path.stat().st_size for path in files),
+        })
+    if name == "clearCache":
+        freed = 0
+        for path in anime.glob("*.xml") if anime.is_dir() else []:
+            freed += path.stat().st_size
+            path.unlink(missing_ok=True)
+        host.memory.get("anidb", {}).pop("anime", None)
+        return json.dumps({"freed": freed})
+    return ""
