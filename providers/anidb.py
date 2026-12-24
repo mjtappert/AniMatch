@@ -1,7 +1,7 @@
 """AniDB (https://anidb.net) as an AniMatch provider.
 
 AniDB's rules for its HTTP API, which this provider follows (https://wiki.anidb.net/HTTP_API_Definition):
-- Every request names a client registered at anidb.net and its version: AniMatch's registered "animatch" version
+- Every request names a client registered at anidb.net and its version: AniMatch's registered "animematch" version
   1, unless the plugin window names another.
 - Never more than one request every two seconds: host.wait(2.5) comes before every request to AniDB, the title dump
   included, and MediaFlo shares that pause across every thread and client of this plugin.
@@ -31,9 +31,7 @@ from . import Provider, register
 API = "http://api.anidb.net:9001/httpapi"
 TITLES_URL = "https://anidb.net/api/anime-titles.xml.gz"
 IMAGE_URL = "https://cdn.anidb.net/images/main/{}"
-DEFAULT_CLIENT = "animatch"
-# The client's name before AniMatch was renamed; AniDB no longer knows it, so a saved copy means the default.
-RENAMED_CLIENT = "animematch"
+DEFAULT_CLIENT = "animematch"
 DEFAULT_CLIENT_VERSION = "1"
 
 # AniDB allows one request every two seconds; a little more leaves room for clock jitter.
@@ -183,7 +181,7 @@ class AniDB(Provider):
         super().__init__(host)
         client = re.sub(r"[^a-z0-9]", "", str(self.option("client", "")).strip().lower())
         version = re.sub(r"\D", "", str(self.option("clientVersion", "")).strip())
-        self.client_name = DEFAULT_CLIENT if client in ("", RENAMED_CLIENT) else client
+        self.client_name = client or DEFAULT_CLIENT
         self.client_version = version or DEFAULT_CLIENT_VERSION
         self.seasons = AnimeLists(host)
 

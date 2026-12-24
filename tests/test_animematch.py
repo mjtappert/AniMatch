@@ -262,13 +262,8 @@ class AniMatchTests(unittest.TestCase):
         self.assertEqual(self.host.session.anime_calls(), [100])
         self.assertEqual(fresh.session.anime_calls(), [])
         request = next(params for url, params in self.host.session.calls if url == anidb.API)
-        self.assertEqual(request, {"request": "anime", "client": "animatch", "clientver": "1", "protover": 1, "aid": 100})
+        self.assertEqual(request, {"request": "anime", "client": "animematch", "clientver": "1", "protover": 1, "aid": 100})
         self.assertTrue(all(seconds == 2.5 for seconds in self.host.waits))
-
-    def test_a_saved_client_from_before_the_rename_uses_the_registered_one(self):
-        for saved, expected in (("animematch", "animatch"), ("mine", "mine")):
-            client = animematch.SOURCES["anidb"].client(Host(self.folder, {"client": saved}))
-            self.assertEqual(client.client_name, expected)
 
     def test_a_finished_anime_is_kept_a_week_and_an_airing_one_a_day(self):
         self.host.session.anime[100] = ONGOING
