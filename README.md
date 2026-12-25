@@ -39,6 +39,10 @@ The **AniDB** card also shows whether AniDB is ready or paused after a ban, and 
 keeps on this computer. **Clear cache** forgets them, so each is fetched again when next needed; AniDB's title list,
 the season mapping, and any ban pause are kept.
 
+With MediaFlo 1.17.0 or later, MediaFlo on another of your computers can do the same through **Remote MediaFlo**: see
+whether AniDB is ready and how much is cached, choose the preferred source, title language, and season mapping (saved
+at once), and clear the cache. The AniDB client stays as set on this computer.
+
 ## Seasons and specials
 
 AniDB lists each season of a show as its own anime and numbers its episodes from 1. AniMatch maps MediaFlo's
