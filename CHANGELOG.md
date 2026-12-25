@@ -1,0 +1,12 @@
+# Changelog
+
+AniMatch releases, newest first.
+
+## 0.3.1
+
+- **Remote control.** From MediaFlo on another of your computers, through
+  **Remote MediaFlo**, you can see whether AniDB is ready or paused and how
+  much is cached, turn **Use AniDB as MediaFlo's preferred source** on or off,
+  change the **Title language** and **Map TV seasons to AniDB entries**, which
+  are saved at once, and **Clear cache**. The AniDB client name and version
+  stay on this computer. Needs MediaFlo 1.17.0; older MediaFlo is unaffected.

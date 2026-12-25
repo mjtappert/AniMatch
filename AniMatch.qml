@@ -78,6 +78,7 @@ Rectangle {
         }
     }
 
+    // Clears the cache and shows how it went; returns {ok, text} so a remote request can pass the same words on.
     function clearCache() {
         const answer = host.queryMetadata("clearCache", {})
         let freed = 0
@@ -86,11 +87,11 @@ Rectangle {
         } catch (error) {
             freed = 0
         }
-        if (answer)
-            host.showMessage(qsTr("Cleared %1 of cached anime. Each is fetched again when next needed.").arg(sizeText(freed)), "good")
-        else
-            host.showMessage(qsTr("Could not clear the cache."), "bad")
+        const result = answer ? { ok: true, text: qsTr("Cleared %1 of cached anime. Each is fetched again when next needed.").arg(sizeText(freed)) }
+                              : { ok: false, text: qsTr("Could not clear the cache.") }
+        host.showMessage(result.text, result.ok ? "good" : "bad")
         refreshAniDB()
+        return result
     }
 
     function sizeText(bytes) {
@@ -170,6 +171,110 @@ Rectangle {
     Component.onCompleted: {
         load()
         refreshAniDB()
+        shareRemote()
+    }
+
+    // Remote control (MediaFlo 1.17.0 and later): MediaFlo on the user's other computer shows AniMatch's sources and
+    // the settings a user would change from afar, applied and saved at once, and can clear the cache. The AniDB client
+    // name and version stay on this computer.
+    readonly property bool remoteControl: !!host && job.remoteControl === true && typeof host.setRemote === "function"
+    readonly property bool savedMapSeasons: saved.mapSeasons !== false && saved.mapSeasons !== "false"
+    readonly property string cacheText: !anidb.animeCount ? qsTr("No anime cached yet.")
+                                        : qsTr("%n anime, %1", "", anidb.animeCount).arg(sizeText(anidb.cacheBytes || 0))
+    readonly property var remoteDescription: ({
+        summary: !supported ? qsTr("Update MediaFlo to use AniMatch")
+                 : preferredName !== "" ? qsTr("%1 is MediaFlo's preferred source").arg(preferredName)
+                 : qsTr("%1 is searched alongside MediaFlo's other sources").arg(sourceNames),
+        items: sources.map(source => {
+            const paused = source.key === "anidb" ? (anidb.pausedFor || 0) : 0
+            return {
+                id: source.key,
+                title: source.name,
+                detail: source.key === "anidb" ? cacheText : "",
+                status: paused > 0 ? qsTr("Paused for %1 h after a ban").arg(Math.ceil(paused / 3600))
+                        : preferredKey === source.key ? qsTr("Preferred source") : qsTr("Searched alongside"),
+                level: paused > 0 ? "warning" : preferredKey === source.key ? "good" : "info"
+            }
+        }),
+        settings: sources.map(source => ({
+            key: "preferred." + source.key, type: "switch", enabled: supported,
+            label: qsTr("Use %1 as MediaFlo's preferred source").arg(source.name),
+            value: preferredKey === source.key
+        })).concat([
+            { key: "titleLanguage", type: "choice", label: qsTr("Title language"), enabled: supported,
+              value: saved.titleLanguage || "english",
+              options: titleLanguages.map(entry => ({ value: entry.value, label: entry.text })),
+              note: qsTr("Show and episode titles in this language when AniDB has them, otherwise in romaji.") },
+            { key: "mapSeasons", type: "switch", label: qsTr("Map TV seasons to AniDB entries"), enabled: supported,
+              value: savedMapSeasons }
+        ]),
+        actions: [
+            { key: "clearCache", label: qsTr("Clear cache"), enabled: supported && (anidb.animeCount || 0) > 0,
+              note: qsTr("Forget the cached anime. AniDB's title list, the season mapping and any ban pause are kept."),
+              confirm: qsTr("Forget the cached anime? Each is fetched from AniDB again when next needed.") }
+        ]
+    })
+    function shareRemote() {
+        if (host && remoteControl)
+            host.setRemote(remoteDescription)
+    }
+    onRemoteDescriptionChanged: shareRemote()
+    onRemoteControlChanged: shareRemote()
+
+    property int handledRemote: 0
+    // Handled from the host's signal rather than a binding on job: answering changes the host's state, which would
+    // otherwise happen while job itself is being updated.
+    Connections {
+        target: root.host
+        ignoreUnknownSignals: true
+        function onChanged() { root.handleRemote() }
+    }
+
+    // Saves one setting changed from the other computer, keeping the others as saved, and shows it in the window
+    // without touching anything edited here but not yet saved.
+    function saveRemoteSetting(key, value) {
+        const options = {
+            titleLanguage: saved.titleLanguage || "english",
+            mapSeasons: savedMapSeasons,
+            client: saved.client || "",
+            clientVersion: saved.clientVersion ? String(saved.clientVersion) : ""
+        }
+        options[key] = value
+        if (host.savePluginSettings(options) === false)
+            return false
+        if (key === "titleLanguage")
+            languageChoice.currentIndex = Math.max(0, titleLanguages.findIndex(entry => entry.value === value))
+        else
+            mapSwitch.checked = value
+        return true
+    }
+
+    function handleRemote() {
+        const request = host && host.state.remoteRequest ? host.state.remoteRequest : { serial: 0 }
+        if (!remoteControl || request.serial <= handledRemote)
+            return
+        handledRemote = request.serial
+        let ok = true
+        let message = ""
+        if (request.kind === "setting" && request.key.startsWith("preferred.")) {
+            const key = request.key.slice("preferred.".length)
+            const source = sources.find(found => found.key === key)
+            ok = !!source && host.preferSource(request.value ? key : "") !== false
+            if (!ok)
+                message = qsTr("%1 could not be made the preferred source.").arg(source ? source.name : key)
+        } else if (request.kind === "setting" && (request.key === "titleLanguage" || request.key === "mapSeasons")) {
+            ok = saveRemoteSetting(request.key, request.value)
+            if (!ok)
+                message = qsTr("Could not save the settings.")
+        } else if (request.kind === "action" && request.key === "clearCache") {
+            const result = clearCache()
+            ok = result.ok
+            message = result.text
+        } else {
+            ok = false
+            message = qsTr("AniMatch cannot do that.")
+        }
+        host.remoteDone(request.serial, ok, message)
     }
     // Coming back to the window after matching in MediaFlo shows the cache as it is now.
     readonly property bool windowActive: Window.active
