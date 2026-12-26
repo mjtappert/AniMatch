@@ -2,6 +2,11 @@
 
 AniMatch releases, newest first.
 
+## 0.3.2
+
+- **AutomationFlo.** MediaFlo 1.18.4's AutomationFlo says what AniMatch does, beside its arrow of titles and
+  artwork into MediaFlo. Older MediaFlo is unaffected.
+
 ## 0.3.1
 
 - **Remote control.** From MediaFlo on another of your computers, through
