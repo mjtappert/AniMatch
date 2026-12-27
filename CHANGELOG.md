@@ -2,6 +2,11 @@
 
 AniMatch releases, newest first.
 
+## 0.3.3
+
+- **French.** With MediaFlo 1.19.4 or later set to French, AniMatch shows in French: its window, settings, messages, and its part in AutomationFlo. Older MediaFlo is unaffected.
+- **Sizes in MediaFlo's units.** With MediaFlo 1.19.4 or later, sizes follow MediaFlo's decimal (GB) or binary (GiB) setting. Older MediaFlo shows them as before.
+
 ## 0.3.2
 
 - **AutomationFlo.** MediaFlo 1.18.4's AutomationFlo says what AniMatch does, beside its arrow of titles and
