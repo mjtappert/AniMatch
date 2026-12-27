@@ -91,11 +91,11 @@ class RemoteTests(unittest.TestCase):
         root = self.dialog.view.rootObject()
         root.refreshAniDB()
         panel = self.dialog.remote_panel
-        self.assertEqual(panel["items"][0]["detail"], "2 anime, 1 KB")
+        self.assertEqual(panel["items"][0]["detail"], "2 anime, 1 KiB")
         self.assertTrue(panel["actions"][0]["enabled"])
         ok, message = self.dialog.remote_request({"action": "clearCache"})
         self.assertTrue(ok)
-        self.assertTrue(message.startswith("Cleared 1 KB of cached anime."), message)
+        self.assertTrue(message.startswith("Cleared 1 KiB of cached anime."), message)
         self.assertEqual(list((self.state / "plugin-data" / "animematch" / "anidb" / "anime").glob("*.xml")), [])
         self.assertFalse(self.dialog.remote_panel["actions"][0]["enabled"])
         self.assertEqual(self.dialog.remote_request({"action": "clearCache"})[0], False)
