@@ -94,7 +94,11 @@ Rectangle {
         return result
     }
 
+    // Sizes in MediaFlo's units (decimal GB or binary GiB) from MediaFlo 1.19.4; before that, as AniMatch showed them.
+    readonly property string sizeUnits: theme.sizeUnits ?? ""
     function sizeText(bytes) {
+        if (sizeUnits !== "" && typeof theme.sizeText === "function")
+            return theme.sizeText(bytes)
         if (bytes >= 1024 * 1024)
             return qsTr("%1 MB").arg((bytes / (1024 * 1024)).toFixed(1))
         return qsTr("%1 KB").arg(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))

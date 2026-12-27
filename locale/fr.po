@@ -1,0 +1,197 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Small"
+msgstr "Petite"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Maximize"
+msgstr "Agrandir"
+
+msgid "Full screen"
+msgstr "Plein écran"
+
+msgid "English"
+msgstr "Anglais"
+
+msgid "Romaji"
+msgstr "Rōmaji"
+
+msgid "Japanese"
+msgstr "Japonais"
+
+msgid "Cleared %1 of cached anime. Each is fetched again when next needed."
+msgstr "%1 d’anime en cache supprimés. Chacun sera récupéré à nouveau au besoin."
+
+msgid "Could not clear the cache."
+msgstr "Impossible de vider le cache."
+
+msgid "%1 MB"
+msgstr "%1 Mo"
+
+msgid "%1 KB"
+msgstr "%1 Ko"
+
+msgid "AniDB client names use only lowercase letters and digits."
+msgstr "Les noms de client AniDB n’utilisent que des minuscules et des chiffres."
+
+msgid "The client version is a whole number, such as 1."
+msgstr "La version du client est un nombre entier, comme 1."
+
+msgid "Saved. AniMatch uses these settings from the next search."
+msgstr "Enregistré. AniMatch utilise ces paramètres dès la prochaine recherche."
+
+msgid "Could not save the settings."
+msgstr "Impossible d’enregistrer les paramètres."
+
+msgid "%1 could not be made the preferred source."
+msgstr "%1 n’a pas pu devenir la source préférée."
+
+msgid "No anime cached yet."
+msgstr "Aucun anime en cache pour l’instant."
+
+#, qt-format
+msgid "%n anime, %1"
+msgid_plural "%n anime, %1"
+msgstr[0] "%n anime, %1"
+msgstr[1] "%n anime, %1"
+
+msgid "Update MediaFlo to use AniMatch"
+msgstr "Mettez MediaFlo à jour pour utiliser AniMatch"
+
+msgid "%1 is MediaFlo's preferred source"
+msgstr "%1 est la source préférée de MediaFlo"
+
+msgid "%1 is searched alongside MediaFlo's other sources"
+msgstr "%1 est consulté avec les autres sources de MediaFlo"
+
+msgid "Paused for %1 h after a ban"
+msgstr "En pause %1 h après un bannissement"
+
+msgid "Preferred source"
+msgstr "Source préférée"
+
+msgid "Searched alongside"
+msgstr "Consulté avec les autres"
+
+msgid "Use %1 as MediaFlo's preferred source"
+msgstr "Utiliser %1 comme source préférée de MediaFlo"
+
+msgid "Title language"
+msgstr "Langue des titres"
+
+msgid "Show and episode titles in this language when AniDB has them, otherwise in romaji."
+msgstr "Titres des séries et épisodes dans cette langue quand AniDB les a, sinon en rōmaji."
+
+msgid "Map TV seasons to AniDB entries"
+msgstr "Faire correspondre les saisons aux entrées AniDB"
+
+msgid "Clear cache"
+msgstr "Vider le cache"
+
+msgid "Forget the cached anime. AniDB's title list, the season mapping and any ban pause are kept."
+msgstr "Oublier les anime en cache. La liste des titres d’AniDB, la correspondance des saisons et toute pause après bannissement sont gardées."
+
+msgid "Forget the cached anime? Each is fetched from AniDB again when next needed."
+msgstr "Oublier les anime en cache ? Chacun sera récupéré à nouveau sur AniDB au besoin."
+
+msgid "AniMatch cannot do that."
+msgstr "AniMatch ne peut pas faire cela."
+
+msgid "AniMatch logo"
+msgstr "Logo d’AniMatch"
+
+msgid "AniMatch"
+msgstr "AniMatch"
+
+msgid "Find the right episode for every anime."
+msgstr "Le bon épisode pour chaque anime."
+
+msgid "Free software under the MIT License, provided as is."
+msgstr "Logiciel libre sous licence MIT, fourni tel quel."
+
+msgid "Anime information from AniDB (<a href=\"https://anidb.net\">anidb.net</a>), used under AniDB's API terms. AniMatch is not affiliated with or endorsed by AniDB."
+msgstr "Informations sur les anime d’AniDB (<a href=\"https://anidb.net\">anidb.net</a>), utilisées selon les conditions de l’API d’AniDB. AniMatch n’est ni affilié à AniDB ni approuvé par lui."
+
+msgid "AniMatch caches what AniDB sends and asks it at most once every two and a half seconds, following AniDB's rules for its API."
+msgstr "AniMatch garde en cache ce qu’envoie AniDB et ne l’interroge qu’une fois toutes les deux secondes et demie au plus, selon les règles de son API."
+
+msgid "Season mapping from the community <a href=\"https://github.com/Anime-Lists/anime-lists\">Anime-Lists</a> project."
+msgstr "Correspondance des saisons issue du projet communautaire <a href=\"https://github.com/Anime-Lists/anime-lists\">Anime-Lists</a>."
+
+msgid "Window size"
+msgstr "Taille de la fenêtre"
+
+msgid "AniMatch needs MediaFlo 1.14.5 or later."
+msgstr "AniMatch a besoin de MediaFlo 1.14.5 ou ultérieure."
+
+msgid "Find matches and Match all search %1 first, and %1 wins ties with the other sources."
+msgstr "Trouver des correspondances et Tout associer consultent %1 en premier, et %1 l’emporte en cas d’égalité avec les autres sources."
+
+msgid "Find matches and Match all also search %1. Turn on a switch below to search it first."
+msgstr "Trouver des correspondances et Tout associer consultent aussi %1. Activez une option ci-dessous pour le consulter en premier."
+
+msgid "Matching"
+msgstr "Association"
+
+msgid "How AniMatch searches AniDB and names what it finds."
+msgstr "Comment AniMatch cherche sur AniDB et nomme ce qu’il trouve."
+
+msgid "Takes effect at once. You can change it again in Settings → Matching & metadata."
+msgstr "Effet immédiat. Vous pouvez le changer à nouveau dans Paramètres → Recherche et métadonnées."
+
+msgid "AniDB lists each season as its own anime. With this on, Season 2 episodes come from the AniDB entry for the second season, found with the Anime-Lists mapping. Season 0 is AniDB's specials."
+msgstr "AniDB liste chaque saison comme un anime à part. Avec cette option, les épisodes de la saison 2 viennent de l’entrée AniDB de la deuxième saison, trouvée grâce à la correspondance Anime-Lists. La saison 0 correspond aux épisodes spéciaux d’AniDB."
+
+msgid "AniDB"
+msgstr "AniDB"
+
+msgid "Advanced: the AniDB client AniMatch names in its requests. AniMatch's registered client, animematch version 1, works for everyone."
+msgstr "Avancé : le client AniDB qu’AniMatch indique dans ses requêtes. Le client enregistré d’AniMatch, animematch version 1, fonctionne pour tous."
+
+msgid "AniDB paused for %1 h after a ban"
+msgstr "AniDB en pause %1 h après un bannissement"
+
+msgid "AniDB ready"
+msgstr "AniDB prêt"
+
+msgid "AniDB client name"
+msgstr "Nom du client AniDB"
+
+msgid "Client version"
+msgstr "Version du client"
+
+msgid "AniDB client version"
+msgstr "Version du client AniDB"
+
+msgid "Only change these to use an HTTP client you registered at anidb.net yourself."
+msgstr "Ne les changez que pour utiliser un client HTTP que vous avez vous-même enregistré sur anidb.net."
+
+msgid "Cache"
+msgstr "Cache"
+
+msgid "What AniMatch keeps on this computer so it asks AniDB as little as possible."
+msgstr "Ce qu’AniMatch garde sur cet ordinateur pour interroger AniDB le moins possible."
+
+msgid "How AniMatch uses AniDB"
+msgstr "Comment AniMatch utilise AniDB"
+
+msgid "AniDB asks apps to go easy on its servers, so AniMatch waits at least two and a half seconds between requests and keeps what it fetches on this computer. Each anime is fetched at most once a day, or once a week after it has finished airing. Searches use AniDB's title list, downloaded at most once a day, so new titles can take a day to appear. If AniDB ever bans this computer, AniMatch stops asking for 24 hours."
+msgstr "AniDB demande aux applications de ménager ses serveurs : AniMatch attend donc au moins deux secondes et demie entre deux requêtes et garde ce qu’il récupère sur cet ordinateur. Chaque anime est récupéré au plus une fois par jour, ou une fois par semaine une fois sa diffusion terminée. Les recherches utilisent la liste des titres d’AniDB, téléchargée au plus une fois par jour : un nouveau titre peut donc mettre un jour à apparaître. Si AniDB bannit cet ordinateur, AniMatch cesse de l’interroger pendant 24 heures."
+
+msgid "Save to keep your changes."
+msgstr "Enregistrez pour garder vos modifications."
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Finds anime titles, episodes, and artwork"
+msgstr "Trouve les titres, épisodes et illustrations des anime"
