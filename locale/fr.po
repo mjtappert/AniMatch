@@ -216,3 +216,18 @@ msgstr "Les recherches utilisent la liste des titres d’AniDB, téléchargée a
 
 msgid "If AniDB ever bans this computer, AniMatch stops asking for 24 hours."
 msgstr "Si AniDB bannit cet ordinateur, AniMatch cesse de l’interroger pendant 24 heures."
+
+msgid "AniMatch is a release candidate. It only supplies matches to MediaFlo and never changes your files itself."
+msgstr "AniMatch est une version candidate. Il fournit seulement des correspondances à MediaFlo et ne modifie jamais vos fichiers lui-même."
+
+msgid "RC"
+msgstr "RC"
+
+msgid "REMOTE"
+msgstr "REMOTE"
+
+msgid "Works with MediaFlo Remote"
+msgstr "Fonctionne avec MediaFlo Remote"
+
+msgid "Works with MediaFlo Remote: see and control %1 from your other computers and the MediaFlo Remote phone app. Turn it on in MediaFlo's Settings → Remote access."
+msgstr "Fonctionne avec MediaFlo Remote : voyez et contrôlez %1 depuis vos autres ordinateurs et l’application MediaFlo Remote. Activez-le dans Paramètres → Accès à distance de MediaFlo."

@@ -2,6 +2,10 @@
 
 AniMatch releases, newest first.
 
+## 0.3.6
+
+- **RC and REMOTE in the header.** The badge beside the name now says RC, for release candidate, where it said BETA, and a REMOTE badge shows that it works with MediaFlo Remote, on your other computers and in the phone app.
+
 ## 0.3.5
 
 - The plugin's name in its window is bold and the same size as in TME, as MediaFlo shows its own title.
