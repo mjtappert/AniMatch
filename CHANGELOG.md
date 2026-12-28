@@ -2,6 +2,12 @@
 
 AniMatch releases, newest first.
 
+## 0.3.4
+
+- **Saves as you go.** The title language and season mapping save when you change them, and the AniDB client when you finish editing it. The Save button is gone.
+- **Looks like MediaFlo's other plugins.** AniMatch is marked BETA, uses MediaFlo's colours, and has a footer showing AniDB's state. The cache shows as tiles for anime cached, size on disk, and AniDB, and the cards stay a readable width in a large window.
+- **Older MediaFlo.** A MediaFlo too old for AniMatch shows a message to update instead of dimmed settings, and the window-size button only appears where MediaFlo can resize the window.
+
 ## 0.3.3
 
 - **French.** With MediaFlo 1.19.4 or later set to French, AniMatch shows in French: its window, settings, messages, and its part in AutomationFlo. Older MediaFlo is unaffected.
