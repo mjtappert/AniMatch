@@ -2,7 +2,8 @@
 
 **Find the right episode for every anime.** Formerly AnimeMatch.
 
-![AniMatch's settings window](docs/screenshots/settings-light.png)
+![AniMatch's settings window](docs/screenshots/settings-light.png#gh-light-mode-only)
+![AniMatch's settings window](docs/screenshots/settings-dark.png#gh-dark-mode-only)
 
 AniMatch is a [MediaFlo](https://github.com/mjtappert/MediaFlo) plugin that adds [AniDB](https://anidb.net) as a
 metadata source. MediaFlo searches it beside TMDB, TheTVDB, and TVmaze in **Find matches** and **Match all**, and you
@@ -33,7 +34,8 @@ from the latest [release](https://github.com/mjtappert/AniMatch/releases).
 3. AniDB asks every app to use a registered client. AniMatch's registered client, `animematch` version 1, is filled
    in under **AniDB** and works for everyone, so there is nothing to register. To use an HTTP client you registered
    yourself, enter its name and version there instead.
-4. Click **Save**.
+
+Changes save as you make them: the title language and season mapping at once, the client name and version when you leave the field.
 
 The **AniDB** card also shows whether AniDB is ready or paused after a ban, and **Cache** shows how many anime AniMatch
 keeps on this computer. **Clear cache** forgets them, so each is fetched again when next needed; AniDB's title list,

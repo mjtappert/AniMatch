@@ -46,9 +46,6 @@ msgstr "Les noms de client AniDB n’utilisent que des minuscules et des chiffre
 msgid "The client version is a whole number, such as 1."
 msgstr "La version du client est un nombre entier, comme 1."
 
-msgid "Saved. AniMatch uses these settings from the next search."
-msgstr "Enregistré. AniMatch utilise ces paramètres dès la prochaine recherche."
-
 msgid "Could not save the settings."
 msgstr "Impossible d’enregistrer les paramètres."
 
@@ -106,9 +103,6 @@ msgstr "Oublier les anime en cache ? Chacun sera récupéré à nouveau sur AniD
 msgid "AniMatch cannot do that."
 msgstr "AniMatch ne peut pas faire cela."
 
-msgid "AniMatch logo"
-msgstr "Logo d’AniMatch"
-
 msgid "AniMatch"
 msgstr "AniMatch"
 
@@ -154,9 +148,6 @@ msgstr "AniDB liste chaque saison comme un anime à part. Avec cette option, les
 msgid "AniDB"
 msgstr "AniDB"
 
-msgid "Advanced: the AniDB client AniMatch names in its requests. AniMatch's registered client, animematch version 1, works for everyone."
-msgstr "Avancé : le client AniDB qu’AniMatch indique dans ses requêtes. Le client enregistré d’AniMatch, animematch version 1, fonctionne pour tous."
-
 msgid "AniDB paused for %1 h after a ban"
 msgstr "AniDB en pause %1 h après un bannissement"
 
@@ -184,14 +175,44 @@ msgstr "Ce qu’AniMatch garde sur cet ordinateur pour interroger AniDB le moins
 msgid "How AniMatch uses AniDB"
 msgstr "Comment AniMatch utilise AniDB"
 
-msgid "AniDB asks apps to go easy on its servers, so AniMatch waits at least two and a half seconds between requests and keeps what it fetches on this computer. Each anime is fetched at most once a day, or once a week after it has finished airing. Searches use AniDB's title list, downloaded at most once a day, so new titles can take a day to appear. If AniDB ever bans this computer, AniMatch stops asking for 24 hours."
-msgstr "AniDB demande aux applications de ménager ses serveurs : AniMatch attend donc au moins deux secondes et demie entre deux requêtes et garde ce qu’il récupère sur cet ordinateur. Chaque anime est récupéré au plus une fois par jour, ou une fois par semaine une fois sa diffusion terminée. Les recherches utilisent la liste des titres d’AniDB, téléchargée au plus une fois par jour : un nouveau titre peut donc mettre un jour à apparaître. Si AniDB bannit cet ordinateur, AniMatch cesse de l’interroger pendant 24 heures."
-
-msgid "Save to keep your changes."
-msgstr "Enregistrez pour garder vos modifications."
-
-msgid "Save"
-msgstr "Enregistrer"
-
 msgid "Finds anime titles, episodes, and artwork"
 msgstr "Trouve les titres, épisodes et illustrations des anime"
+
+msgid "BETA"
+msgstr "BÊTA"
+
+msgid "AniMatch is new. It only supplies matches to MediaFlo and never changes your files itself."
+msgstr "AniMatch est récent. Il ne fait que fournir des correspondances à MediaFlo et ne modifie jamais vos fichiers lui-même."
+
+msgid "The AniDB client AniMatch names in its requests."
+msgstr "Le client AniDB qu’AniMatch indique dans ses requêtes."
+
+msgid "AniMatch's registered client, animematch version 1, works for everyone."
+msgstr "Le client enregistré d’AniMatch, animematch version 1, fonctionne pour tous."
+
+msgid "Anime cached"
+msgstr "Anime en cache"
+
+msgid "Size on disk"
+msgstr "Taille sur le disque"
+
+msgid "Paused"
+msgstr "En pause"
+
+msgid "Ready"
+msgstr "Prêt"
+
+msgid "Clear cache: forget the cached anime. AniDB's title list, the season mapping and any ban pause are kept."
+msgstr "Vider le cache : oublier les anime en cache. La liste des titres d’AniDB, la correspondance des saisons et toute pause après bannissement sont gardées."
+
+msgid "AniDB asks apps to go easy on its servers, so AniMatch keeps what it fetches on this computer."
+msgstr "AniDB demande aux applications de ménager ses serveurs : AniMatch garde donc ce qu’il récupère sur cet ordinateur."
+
+msgid "Each anime is fetched at most once a day, or once a week after it has finished airing."
+msgstr "Chaque anime est récupéré au plus une fois par jour, ou une fois par semaine une fois sa diffusion terminée."
+
+msgid "Searches use AniDB's title list, downloaded at most once a day, so new titles can take a day to appear."
+msgstr "Les recherches utilisent la liste des titres d’AniDB, téléchargée au plus une fois par jour : un nouveau titre peut donc mettre un jour à apparaître."
+
+msgid "If AniDB ever bans this computer, AniMatch stops asking for 24 hours."
+msgstr "Si AniDB bannit cet ordinateur, AniMatch cesse de l’interroger pendant 24 heures."
