@@ -2,6 +2,10 @@
 
 AniMatch releases, newest first.
 
+## 0.3.5
+
+- The plugin's name in its window is bold and the same size as in TME, as MediaFlo shows its own title.
+
 ## 0.3.4
 
 - **Saves as you go.** The title language and season mapping save when you change them, and the AniDB client when you finish editing it. The Save button is gone.
