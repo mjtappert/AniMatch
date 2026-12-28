@@ -1,5 +1,5 @@
 """AniMatch's window in MediaFlo's plugin host: settings save as they change, an old MediaFlo gets an empty state, and
-the header shows the BETA pill the plugin's stage asks for.
+the header shows the stage pill (RC) and the Remote pill.
 
 Needs MediaFlo 1.14.5 or later, found beside this checkout or at $MEDIAFLO; skipped otherwise."""
 import json
